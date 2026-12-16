@@ -222,7 +222,7 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
   btns.forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.t); try { localStorage.setItem('ks-theme', b.dataset.t); } catch (e) {} }));
 
   const D = window.KS_DATA;
-  const GOALS = { profit: 10000, avg: 750, approval: 70 };
+  const GOALS = { profit: 7000, avg: 750, approval: 70 };
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -276,7 +276,7 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
         <p class="small mute" style="margin:8px 0 0">${extra}</p></div>`;
     };
     $('goalcards').innerHTML =
-      goal('Net profit', mProfit, GOALS.profit, gbp, '£10,000 a month', `From your ${thisM.length} delivered ${thisM.length === 1 ? 'deal' : 'deals'}. Last month you made ${gbp(sum(lastM, (r) => r.net))}.`) +
+      goal('Net profit', mProfit, GOALS.profit, gbp, '£7,000 a month', `From your ${thisM.length} delivered ${thisM.length === 1 ? 'deal' : 'deals'}. Last month you made ${gbp(sum(lastM, (r) => r.net))}.`) +
       goal('Average profit per deal', thisM.length ? mAvg : null, GOALS.avg, gbp, '£750+', `Your average this year: ${gbp(yAvg)} per deal.`) +
       goal('Lender approval rate', mAppr, GOALS.approval, pct, '70%', `${mApproved} approved and ${mDeclined} declined for you this month. Since April: ${pct(F.appr)}.`);
     
@@ -381,7 +381,7 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
   const D = window.KS_DATA;
   const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const GOALS = { profit: 10000, avg: 750, approval: 70 };
+  const GOALS = { profit: 7000, avg: 750, approval: 70 };
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const gbp = (v) => v == null || isNaN(v) ? '—' : '£' + Math.round(v).toLocaleString('en-GB');
   const int = (v) => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-GB');
@@ -439,7 +439,7 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
       const s = stats(+msel.value);
       $('mnote').textContent = s.m === curM ? `${NAMES[s.m - 1]} is still going, so these numbers will keep moving.` : `How you did in ${NAMES[s.m - 1]}.`;
       $('mcards').innerHTML =
-        card('Net profit', gbp(s.profit), `Target £10,000`, GOALS.profit, s.profit) +
+        card('Net profit', gbp(s.profit), `Target £7,000`, GOALS.profit, s.profit) +
         card('Deals delivered', int(s.n), '') +
         card('Average per deal', gbp(s.avg), 'Target £750+', GOALS.avg, s.avg) +
         card('Lender approval rate', pct(s.appr), `${s.approved} approved, ${s.declined} declined`, GOALS.approval, s.appr) +
