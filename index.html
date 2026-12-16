@@ -75,6 +75,22 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
   </header>
 
   <style>
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-top:-12px}
+  .tabs a{position:relative;padding:12px 16px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;transition:color .2s ease}
+  .tabs a:hover{color:var(--ink)}
+  .tabs a::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:3px 3px 0 0;background:var(--gold);transform:scaleX(0);transition:transform .25s ease}
+  .tabs a[aria-current=page]{color:var(--ink)}.tabs a[aria-current=page]::after{transform:scaleX(1)}
+  .tabs a:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+  .view{display:flex;flex-direction:column;gap:36px}.view[hidden]{display:none}
+  </style>
+  <nav class="tabs" aria-label="Dashboard views">
+    <a href="#overview" data-view="overview" aria-current="page">Overview</a>
+    <a href="#months" data-view="months">Months</a>
+  </nav>
+
+  <div class="view" id="view-overview">
+
+  <style>
   .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
   .gtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
   .gval{font-size:38px;font-weight:700;line-height:1.1;margin:12px 0 0;letter-spacing:-.02em}
@@ -151,6 +167,44 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
       <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Name</th><th>Credit</th><th>Tag</th><th>Budget</th><th>Source</th><th class="n">Days since moved</th></tr></thead><tbody id="chase"></tbody></table></div>
     </div>
   </section>
+
+  </div>
+
+  <div class="view" id="view-months" hidden>
+  <style>
+  .pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .pick label{font-size:14px;color:var(--mute)}
+  select.sel{font:600 16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 38px 10px 14px;min-height:44px;cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 20px) 19px,calc(100% - 15px) 19px;background-size:5px 5px;background-repeat:no-repeat;transition:border-color .2s ease}
+  select.sel:hover{border-color:var(--gold)}select.sel:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .gsplit{display:flex;height:34px;border-radius:8px;overflow:hidden;margin-top:12px}
+  .gsplit div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;transition:filter .2s ease}
+  .gsplit div:hover{filter:brightness(1.12)}
+  .cmp td,.cmp th{vertical-align:middle}
+  .cmp .pair{display:grid;grid-template-columns:1fr;gap:4px;min-width:120px}
+  .cmp .pb{height:8px;border-radius:4px;background:var(--bar);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+  .cmp .pb.b2{background:var(--gold)}
+  .up{color:var(--ok);font-weight:600}.down{color:var(--bad);font-weight:600}.same{color:var(--mute)}
+  .key{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-right:14px}.key i{width:12px;height:8px;border-radius:3px;background:var(--bar);display:inline-block}.key i.g{background:var(--gold)}
+  </style>
+  <section id="month-detail">
+    <div class="pick"><h2 style="margin:0;margin-right:auto">Month breakdown</h2><label for="msel">Month</label><select class="sel" id="msel"></select></div>
+    <p class="small mute" style="margin:6px 0 14px" id="mnote">How you did in the month you pick.</p>
+    <div class="grid" id="mcards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))"></div>
+    <div class="two" style="margin-top:12px">
+      <div class="card"><h2>Deal grades this month</h2><p class="small mute" style="margin:0">C under £650, B £650 to £999, A £1,000+.</p><div id="mgrades"></div></div>
+      <div class="card"><h2>Where that month's leads came from</h2><div class="scroll"><table><thead><tr><th>Source</th><th class="n">Leads</th><th class="n">Delivered</th><th class="n">Lead to deal</th></tr></thead><tbody id="msources"></tbody></table></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h2>Cars you delivered</h2><div class="scroll"><table><thead><tr><th>Car</th><th class="n">Advance</th><th class="n">Net profit</th></tr></thead><tbody id="mcars"></tbody></table></div></div>
+  </section>
+
+  <section id="compare">
+    <div class="pick"><h2 style="margin:0;margin-right:auto">Compare two months</h2>
+      <label for="ca">Month</label><select class="sel" id="ca"></select>
+      <label for="cb">vs</label><select class="sel" id="cb"></select></div>
+    <p class="small mute" style="margin:6px 0 10px"><span class="key"><i></i><span id="ka">Month A</span></span><span class="key"><i class="g"></i><span id="kb">Month B</span></span></p>
+    <div class="card"><div class="scroll"><table class="cmp"><thead><tr><th>Measure</th><th class="n" id="ha">A</th><th class="n" id="hb">B</th><th>Side by side</th><th class="n">Change</th></tr></thead><tbody id="ctable"></tbody></table></div></div>
+  </section>
+  </div>
 
   <p class="small mute">Your deals come from the team's DEALS sheet (delivered deals only, your own car left out). Your leads come from GHL. The lender approval goal counts your leads that reached a decision this month: approved or further on, against declined. This page refreshes automatically every hour.</p>
 </main>
@@ -308,7 +362,7 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
       if (k < 1) requestAnimationFrame(step); else el.textContent = final; };
     requestAnimationFrame(step);
   };
-  const sections = document.querySelectorAll('main > section');
+  const sections = document.querySelectorAll('main section');
   if (still || !('IntersectionObserver' in window)) { grow(document); }
   else {
     sections.forEach((s) => s.classList.add('reveal'));
@@ -319,6 +373,106 @@ tbody tr:hover{background:light-dark(rgba(184,149,74,.10),rgba(184,149,74,.14))}
       io.unobserve(s);
     }), { threshold: 0.12 });
     sections.forEach((s) => io.observe(s));
+  }
+}
+</script>
+<script>
+{
+  const D = window.KS_DATA;
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const GOALS = { profit: 10000, avg: 750, approval: 70 };
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const gbp = (v) => v == null || isNaN(v) ? '—' : '£' + Math.round(v).toLocaleString('en-GB');
+  const int = (v) => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-GB');
+  const pct = (v) => v == null || isNaN(v) ? '—' : (Math.round(v * 10) / 10).toLocaleString('en-GB') + '%';
+  const $ = (id) => document.getElementById(id);
+
+  // tabs
+  const views = { overview: $('view-overview'), months: $('view-months') };
+  const show = (name) => {
+    if (!views[name]) name = 'overview';
+    Object.entries(views).forEach(([k, el]) => { el.hidden = k !== name; });
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.view === name ? 'page' : 'false'));
+  };
+  document.querySelectorAll('.tabs a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.view); show(a.dataset.view); }));
+  window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  if (D) {
+    const now = new Date();
+    const curM = now.getFullYear() === D.year ? now.getMonth() + 1 : 12;
+    const del = D.deals.filter((r) => r.d === 'Y' && r.m && !r.own);
+    const L = D.leads.filter((o) => !/^Renewal/.test(o.st) && o.sg !== 'Renewal');
+    const DEL = ['Delivered', 'Delivered - Alt Applicant'];
+    const APP = DEL.concat(['Finance Approved', 'Awaiting Invoice', 'Awaiting Payout', 'Awaiting Delivery', 'Not taken up']);
+    const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+    const first = Math.min(...del.map((r) => r.m));
+    const monthsList = []; for (let m = curM; m >= first; m--) monthsList.push(m);
+    const key = (m) => D.year + '-' + String(m).padStart(2, '0');
+
+    const stats = (m) => {
+      const A = del.filter((r) => r.m === m), fin = A.filter((r) => r.adv > 0), p = sum(A, (r) => r.net);
+      const created = L.filter((o) => o.c.slice(0, 7) === key(m));
+      const decided = L.filter((o) => (o.lm || '').slice(0, 7) === key(m));
+      const ap = decided.filter((o) => APP.includes(o.st)).length, de = decided.filter((o) => o.st === 'Declined').length;
+      const leadsDel = created.filter((o) => DEL.includes(o.st)).length;
+      return { m, deals: A, n: A.length, profit: p, avg: A.length ? p / A.length : null, adv: fin.length ? sum(fin, (r) => r.adv) / fin.length : null,
+        finance: sum(fin, (r) => r.adv), big: A.filter((r) => r.adv >= 40000).length,
+        c: A.filter((r) => r.net < 650).length, b: A.filter((r) => r.net >= 650 && r.net < 1000).length, a: A.filter((r) => r.net >= 1000).length,
+        leads: created.length, leadsDel, conv: created.length ? 100 * leadsDel / created.length : null,
+        approved: ap, declined: de, appr: ap + de ? 100 * ap / (ap + de) : null, created };
+    };
+    const label = (m) => NAMES[m - 1] + ' ' + D.year + (m === curM ? ' (so far)' : '');
+    const fill = (sel, val) => { sel.innerHTML = monthsList.map((m) => `<option value="${m}">${label(m)}</option>`).join(''); sel.value = String(val); };
+    const msel = $('msel'), ca = $('ca'), cb = $('cb');
+    fill(msel, curM);
+    const lastFull = curM > first ? curM - 1 : curM;
+    fill(ca, lastFull); fill(cb, lastFull > first ? lastFull - 1 : lastFull);
+
+    const card = (lab, v, sub, goal, val) => {
+      let bar = '';
+      if (goal) { const p = val == null ? 0 : 100 * val / goal; bar = `<div class="track" style="height:10px;margin-top:10px"><div class="fill ${p >= 100 ? 'met' : p < 50 ? 'low' : ''}" style="width:${Math.min(100, p)}%"></div></div>`; }
+      return `<div class="card"><div class="small mute">${lab}</div><span class="big">${v}</span>${bar}${sub ? `<div class="small mute" style="margin-top:6px">${sub}</div>` : ''}</div>`;
+    };
+    const drawMonth = () => {
+      const s = stats(+msel.value);
+      $('mnote').textContent = s.m === curM ? `${NAMES[s.m - 1]} is still going, so these numbers will keep moving.` : `How you did in ${NAMES[s.m - 1]}.`;
+      $('mcards').innerHTML =
+        card('Net profit', gbp(s.profit), `Target £10,000`, GOALS.profit, s.profit) +
+        card('Deals delivered', int(s.n), '') +
+        card('Average per deal', gbp(s.avg), 'Target £750+', GOALS.avg, s.avg) +
+        card('Lender approval rate', pct(s.appr), `${s.approved} approved, ${s.declined} declined`, GOALS.approval, s.appr) +
+        card('Average advance', gbp(s.adv), `${s.big} over £40k`) +
+        card('New leads in', int(s.leads), `${pct(s.conv)} became a deal`);
+      const tot = s.c + s.b + s.a;
+      $('mgrades').innerHTML = tot ? `<div class="gsplit">${[['C', s.c, '#8c6d62'], ['B', s.b, '#6b7078'], ['A', s.a, '#b8954a']].filter((g) => g[1]).map(([g, n, c]) => `<div style="width:${100 * n / tot}%;background:${c}">${g}: ${n}</div>`).join('')}</div>`
+        : '<p class="small mute">No deals delivered yet.</p>';
+      const by = {}; s.created.forEach((o) => (by[o.sg] = by[o.sg] || []).push(o));
+      const rows = Object.entries(by).sort((a, b) => b[1].length - a[1].length);
+      $('msources').innerHTML = rows.length ? rows.map(([src, A]) => { const d = A.filter((o) => DEL.includes(o.st)).length;
+        return `<tr><td>${esc(src)}</td><td class="n">${A.length}</td><td class="n">${d}</td><td class="n">${pct(100 * d / A.length)}</td></tr>`; }).join('') : '<tr><td colspan="4" class="mute">No leads that month.</td></tr>';
+      const cars = s.deals.slice().sort((a, b) => b.net - a.net);
+      $('mcars').innerHTML = cars.length ? cars.map((r) => `<tr><td>${esc(r.v) || '—'}</td><td class="n">${r.adv ? gbp(r.adv) : '—'}</td><td class="n">${gbp(r.net)}</td></tr>`).join('') : '<tr><td colspan="3" class="mute">No deals delivered yet.</td></tr>';
+    };
+    const drawCompare = () => {
+      const A = stats(+ca.value), B = stats(+cb.value);
+      $('ha').textContent = $('ka').textContent = MON[A.m - 1] + (A.m === curM ? ' (so far)' : '');
+      $('hb').textContent = $('kb').textContent = MON[B.m - 1] + (B.m === curM ? ' (so far)' : '');
+      const rows = [['Net profit', 'profit', gbp, true], ['Deals delivered', 'n', int, true], ['Average per deal', 'avg', gbp, true],
+        ['Average advance', 'adv', gbp, true], ['Finance arranged', 'finance', gbp, true], ['Deals over £40k', 'big', int, true],
+        ['C grade deals', 'c', int, false], ['New leads in', 'leads', int, true], ['Lead to deal', 'conv', pct, true], ['Lender approval rate', 'appr', pct, true]];
+      $('ctable').innerHTML = rows.map(([name, k, f, upGood]) => {
+        const a = A[k], b = B[k], mx = Math.max(a || 0, b || 0, 1e-9);
+        let ch = '<span class="same">—</span>';
+        if (a != null && b != null) { const d = a - b; if (Math.abs(d) > 1e-9) { const good = upGood ? d > 0 : d < 0;
+          const txt = f === pct ? (d > 0 ? '+' : '') + (Math.round(d * 10) / 10) + ' pts' : (d > 0 ? '+' : '-') + f(Math.abs(d));
+          ch = `<span class="${good ? 'up' : 'down'}">${txt}</span>`; } else ch = '<span class="same">Same</span>'; }
+        return `<tr><td>${name}</td><td class="n">${f(a)}</td><td class="n">${f(b)}</td><td><div class="pair"><div class="pb" style="width:${100 * (a || 0) / mx}%"></div><div class="pb b2" style="width:${100 * (b || 0) / mx}%"></div></div></td><td class="n">${ch}</td></tr>`;
+      }).join('');
+    };
+    msel.addEventListener('change', drawMonth); ca.addEventListener('change', drawCompare); cb.addEventListener('change', drawCompare);
+    drawMonth(); drawCompare();
   }
 }
 </script>
