@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kerry Stevens sales dashboard</title>
+<meta name="claude:search" content="A sales performance dashboard for one salesperson at a car finance brokerage. It shows monthly goals with progress bars, profit each month, deal quality, lead conversion by source and a follow-up list. Clean light or dark layout with big numbers and simple bar charts, like a sales scorecard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1114);--panel:light-dark(#f6f4ef,#1a1d21);--line:light-dark(#e3dfd6,#2d3137);--ink:light-dark(#16181c,#f1f0ec);--mute:light-dark(#60656d,#a2a6ad);--gold:#b8954a;--ok:light-dark(#2e7d5b,#4fbf8b);--warn:light-dark(#b7791f,#e0a54a);--bad:light-dark(#b4443a,#e2675c);--track:light-dark(#e8e4db,#2a2e34);--bar:light-dark(#16181c,#e9e6df)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding:24px 18px 48px;display:flex;flex-direction:column;gap:36px}
+h1{font:500 clamp(32px,5vw,46px)/1.05 Spectral,Georgia,serif;margin:0}
+h2{font-size:20px;font-weight:600;margin:0 0 4px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.big{font-size:28px;font-weight:600;line-height:1.15;display:block;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;font-weight:600;border-bottom:1px solid var(--ink);padding:7px 8px;white-space:nowrap}td{border-bottom:1px solid var(--line);padding:7px 8px}.n{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <style>
+  .top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  .theme{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+  .theme button{border:0;background:none;color:var(--mute);font:500 14px Inter,sans-serif;padding:0 14px;min-height:38px;border-radius:999px;cursor:pointer}
+  .theme button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .theme button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .lead{font-size:17px;margin:10px 0 0;max-width:70ch}
+  </style>
+  <header class="top">
+    <div>
+      <h1>Kerry Stevens</h1>
+      <p class="lead" id="lead">Loading your latest numbers…</p>
+      <p class="small mute" id="updated"></p>
+    </div>
+    <div class="theme" role="group" aria-label="Light or dark mode">
+      <button type="button" data-t="auto" aria-pressed="true">Auto</button>
+      <button type="button" data-t="light" aria-pressed="false">Light</button>
+      <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <style>
+  .goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+  .gtop{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .gval{font-size:38px;font-weight:700;line-height:1.1;margin:12px 0 0;letter-spacing:-.02em}
+  .track{height:16px;border-radius:8px;background:var(--track);overflow:hidden;margin-top:14px}
+  .fill{height:100%;border-radius:8px;background:var(--warn);width:0;transition:width .6s ease}
+  .fill.met{background:var(--ok)}.fill.low{background:var(--bad)}
+  .gfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--mute)}
+  .gfoot b{color:var(--ink)}
+  </style>
+  <section id="goals">
+    <h2>Goals this month</h2>
+    <p class="small mute" style="margin:0 0 14px"><span id="mname">This month</span> so far. Each bar fills as you get closer to your target and turns green once you've hit it.</p>
+    <div class="goals" id="goalcards"></div>
+  </section>
+
+  <section>
+    <h2>2026 so far</h2>
+    <div class="grid" id="year" style="margin-top:12px"></div>
+  </section>
+
+  <style>
+  .cols{display:flex;align-items:flex-end;gap:6px;height:230px;padding-top:24px;border-bottom:1px solid var(--line)}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+  .col .b{width:100%;max-width:56px;background:var(--bar);border-radius:5px 5px 0 0;display:flex;align-items:flex-end;justify-content:center;color:var(--bg);font-size:12px;font-weight:600;padding-bottom:4px}
+  .col .b.best{background:var(--gold)}
+  .col .v{font-size:12px;margin-bottom:4px;white-space:nowrap}
+  .labels{display:flex;gap:6px;margin-top:6px}.labels span{flex:1;text-align:center;font-size:12px;color:var(--mute)}
+  @media(max-width:520px){.col .v{display:none}}
+  </style>
+  <section class="card" id="monthly">
+    <h2>Your net profit each month</h2>
+    <p class="small mute" style="margin:0">The number inside each bar is deals delivered. Best month in gold.</p>
+    <div class="cols" id="cols" role="img" aria-label="Net profit by month"></div>
+    <div class="labels" id="labels"></div>
+    <div class="scroll" style="margin-top:16px"><table><thead><tr><th>Month</th><th class="n">Deals</th><th class="n">Net profit</th><th class="n">Avg per deal</th><th class="n">Avg advance</th><th class="n">£40k+ deals</th></tr></thead><tbody id="mtable"></tbody></table></div>
+  </section>
+
+  <style>
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px}
+  .hrow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+  .hbar{display:flex;align-items:center;gap:8px}.hbar i{display:block;height:22px;border-radius:4px;background:var(--bar)}.hbar i.g{background:var(--gold)}
+  .hbar span{white-space:nowrap;color:var(--mute);font-size:13px}
+  </style>
+  <section class="two">
+    <div class="card"><h2>Profit per deal by amount borrowed</h2><p class="small mute" style="margin:0">Your bigger advances make more per deal for about the same work.</p><div id="bands"></div></div>
+    <div class="card"><h2>Your deal grades this year</h2><p class="small mute" style="margin:0">C under £650, B £650 to £999, A £1,000 to £1,999, A+ £2,000+.</p>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Grade</th><th class="n">Deals</th><th class="n">Share</th><th class="n">Profit made</th></tr></thead><tbody id="grades"></tbody></table></div></div>
+  </section>
+
+  <style>
+  .stack{display:flex;height:48px;border-radius:8px;overflow:hidden;margin-top:12px}
+  .stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px;color:var(--mute)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  </style>
+  <section>
+    <h2>Leads and conversion</h2>
+    <p class="small mute" style="margin:0 0 12px">Every lead assigned to you in GHL since April 2026, renewals left out. Recent months will rise as you keep working those leads.</p>
+    <div class="grid" id="funnel"></div>
+    <div class="card" style="margin-top:12px"><h2>Where your leads end up</h2><div id="outcomes"></div></div>
+    <div class="two" style="margin-top:12px">
+      <div class="card"><h2>By lead source</h2><div class="scroll"><table><thead><tr><th>Source</th><th class="n">Leads</th><th class="n">To lender</th><th class="n">Delivered</th><th class="n">Lead to deal</th><th class="n">Approved</th></tr></thead><tbody id="sources"></tbody></table></div></div>
+      <div class="card"><h2>By month the lead came in</h2><div class="scroll"><table><thead><tr><th>Month</th><th class="n">Leads</th><th class="n">To lender</th><th class="n">Approved</th><th class="n">Lead to deal</th></tr></thead><tbody id="lmonths"></tbody></table></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Follow up</h2>
+    <p class="small mute" style="margin:0 0 12px">Leads waiting on you right now.</p>
+    <div class="grid" id="follow"></div>
+    <div class="card" style="margin-top:12px">
+      <h2>Your leads to chase this week</h2>
+      <p class="small mute" style="margin:0">Your Future possibility leads with good or excellent credit that haven't moved for 30 to 120 days, newest first. You'll find them in GHL under Future possibility.</p>
+      <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Name</th><th>Credit</th><th>Tag</th><th>Budget</th><th>Source</th><th class="n">Days since moved</th></tr></thead><tbody id="chase"></tbody></table></div>
+    </div>
+  </section>
+
+  <p class="small mute">Your deals come from the team's DEALS sheet (delivered deals only, your own car left out). Your leads come from GHL. The lender approval goal counts your leads that reached a decision this month: approved or further on, against declined. This page refreshes automatically every hour.</p>
+</main>
+
+<script src="data.js"></script>
+<script>
+{
+  // theme
+  const root = document.documentElement;
+  const btns = document.querySelectorAll('.theme button');
+  const setTheme = (t) => { if (t === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
+    btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === t))); };
+  let saved = 'auto'; try { saved = localStorage.getItem('ks-theme') || 'auto'; } catch (e) {}
+  setTheme(saved);
+  btns.forEach((b) => b.addEventListener('click', () => { setTheme(b.dataset.t); try { localStorage.setItem('ks-theme', b.dataset.t); } catch (e) {} }));
+
+  const D = window.KS_DATA;
+  const GOALS = { profit: 10000, avg: 750, approval: 70 };
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const gbp = (v) => v == null || isNaN(v) ? '—' : '£' + Math.round(v).toLocaleString('en-GB');
+  const int = (v) => v == null || isNaN(v) ? '—' : Math.round(v).toLocaleString('en-GB');
+  const pct = (v) => v == null || isNaN(v) ? '—' : (Math.round(v * 10) / 10).toLocaleString('en-GB') + '%';
+  const $ = (id) => document.getElementById(id);
+
+  if (!D) {
+    $('lead').textContent = "The latest numbers haven't loaded. Try refreshing the page in a minute.";
+  } else {
+    const now = new Date();
+    const upd = new Date(D.updated);
+    $('updated').textContent = 'Last updated ' + upd.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+    // deals
+    const del = D.deals.filter((r) => r.d === 'Y' && r.m && !r.own);
+    const sum = (a, f) => a.reduce((s, r) => s + f(r), 0);
+    const curM = now.getFullYear() === D.year ? now.getMonth() + 1 : 12;
+    const prevM = curM === 1 ? 12 : curM - 1;
+    const thisM = del.filter((r) => r.m === curM), lastM = del.filter((r) => r.m === prevM);
+    const mProfit = sum(thisM, (r) => r.net), mAvg = thisM.length ? mProfit / thisM.length : 0;
+    const yProfit = sum(del, (r) => r.net), yAvg = del.length ? yProfit / del.length : 0;
+    $('mname').textContent = NAMES[curM - 1];
+
+    // leads
+    const L = D.leads.filter((o) => !/^Renewal/.test(o.st) && o.sg !== 'Renewal');
+    const P = L.filter((o) => o.c >= '2026-04-01');
+    const DEL = ['Delivered', 'Delivered - Alt Applicant'];
+    const APP = DEL.concat(['Finance Approved', 'Awaiting Invoice', 'Awaiting Payout', 'Awaiting Delivery', 'Not taken up']);
+    const LEN = APP.concat(['Sent to Lender', 'Declined']);
+    const fun = (A) => { const n = A.length, l = A.filter((o) => LEN.includes(o.st)).length, a = A.filter((o) => APP.includes(o.st)).length, d = A.filter((o) => DEL.includes(o.st)).length;
+      return { n, l, a, d, conv: n ? 100 * d / n : null, appr: l ? 100 * a / l : null }; };
+    const F = fun(P);
+    const key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    const decided = L.filter((o) => (o.lm || '').slice(0, 7) === key);
+    const mApproved = decided.filter((o) => APP.includes(o.st)).length, mDeclined = decided.filter((o) => o.st === 'Declined').length;
+    const mAppr = mApproved + mDeclined ? 100 * mApproved / (mApproved + mDeclined) : null;
+
+    $('lead').textContent = `So far in ${NAMES[curM - 1]} you've delivered ${thisM.length} ${thisM.length === 1 ? 'deal' : 'deals'} for ${gbp(mProfit)} net profit. This year you've done ${del.length} deals and made ${gbp(yProfit)}.`;
+
+    // goals
+    const goal = (name, val, target, fmt, targetLabel, extra) => {
+      const p = val == null ? 0 : 100 * val / target;
+      const cls = p >= 100 ? 'met' : p < 50 ? 'low' : '';
+      const left = val == null ? '—' : p >= 100 ? 'Target hit' : fmt(target - val) + ' to go';
+      return `<div class="card"><div class="gtop"><b>${name}</b><span class="small mute">Target ${targetLabel}</span></div>
+        <div class="gval">${fmt(val)}</div>
+        <div class="track" role="progressbar" aria-label="${name} progress" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><div class="fill ${cls}" data-w="${Math.min(100, p)}"></div></div>
+        <div class="gfoot"><span><b>${val == null ? '—' : Math.round(p) + '%'}</b> of target</span><span>${left}</span></div>
+        <p class="small mute" style="margin:8px 0 0">${extra}</p></div>`;
+    };
+    $('goalcards').innerHTML =
+      goal('Net profit', mProfit, GOALS.profit, gbp, '£10,000 a month', `From your ${thisM.length} delivered ${thisM.length === 1 ? 'deal' : 'deals'}. Last month you made ${gbp(sum(lastM, (r) => r.net))}.`) +
+      goal('Average profit per deal', thisM.length ? mAvg : null, GOALS.avg, gbp, '£750+', `Your average this year: ${gbp(yAvg)} per deal.`) +
+      goal('Lender approval rate', mAppr, GOALS.approval, pct, '70%', `${mApproved} approved and ${mDeclined} declined for you this month. Since April: ${pct(F.appr)}.`);
+    requestAnimationFrame(() => document.querySelectorAll('.fill').forEach((f) => { f.style.width = f.dataset.w + '%'; }));
+
+    // year tiles
+    const tile = (lab, v) => `<div class="card"><div class="small mute">${lab}</div><span class="big">${v}</span></div>`;
+    $('year').innerHTML = tile('Deals delivered', int(del.length)) + tile('Net profit', gbp(yProfit)) + tile('Average per deal', gbp(yAvg)) +
+      tile('Finance arranged', gbp(sum(del, (r) => r.adv))) + tile('C grade deals (under £650)', pct(del.length ? 100 * del.filter((r) => r.net < 650).length / del.length : null));
+
+    // monthly
+    const first = Math.min(...del.map((r) => r.m));
+    const months = [];
+    for (let m = first; m <= curM; m++) { const A = del.filter((r) => r.m === m), fin = A.filter((r) => r.adv > 0), p = sum(A, (r) => r.net);
+      months.push({ m, n: A.length, p, avg: A.length ? p / A.length : 0, adv: fin.length ? sum(fin, (r) => r.adv) / fin.length : 0, big: A.filter((r) => r.adv >= 40000).length }); }
+    const best = Math.max(...months.map((x) => x.p)), top = Math.max(best, 1000) * 1.12;
+    $('cols').innerHTML = months.map((x) => `<div class="col"><span class="v">${x.p ? '£' + (x.p / 1000).toFixed(1) + 'k' : ''}</span><div class="b ${x.p === best ? 'best' : ''}" style="height:${(100 * x.p / top).toFixed(1)}%">${x.n && x.p / top > 0.1 ? x.n : ''}</div></div>`).join('');
+    $('labels').innerHTML = months.map((x) => `<span>${MON[x.m - 1]}</span>`).join('');
+    $('mtable').innerHTML = months.map((x) => `<tr><td>${MON[x.m - 1]} ${D.year}</td><td class="n">${x.n}</td><td class="n">${gbp(x.p)}</td><td class="n">${gbp(x.avg)}</td><td class="n">${gbp(x.adv)}</td><td class="n">${x.big}</td></tr>`).join('');
+
+    // bands
+    const fin = del.filter((r) => r.adv > 0);
+    const bands = [['Under £20k', 0, 20000], ['£20k to £30k', 20000, 30000], ['£30k to £40k', 30000, 40000], ['£40k to £60k', 40000, 60000], ['£60k+', 60000, 1e12]]
+      .map(([b, lo, hi]) => { const A = fin.filter((r) => r.adv >= lo && r.adv < hi); return { b, n: A.length, avg: A.length ? sum(A, (r) => r.net) / A.length : 0, big: lo >= 40000 }; });
+    const bmax = Math.max(...bands.map((x) => x.avg), 1);
+    $('bands').innerHTML = bands.map((x) => `<div class="hrow"><span>${x.b}</span><div class="hbar"><i class="${x.big ? 'g' : ''}" style="width:${(62 * x.avg / bmax).toFixed(1)}%"></i><span>${gbp(x.avg)} avg (${x.n} deals)</span></div></div>`).join('');
+
+    // grades
+    $('grades').innerHTML = [['C', 0, 650], ['B', 650, 1000], ['A', 1000, 2000], ['A+', 2000, 1e12]].map(([g, lo, hi]) => { const A = del.filter((r) => r.net >= lo && r.net < hi);
+      return `<tr><td>${g}</td><td class="n">${A.length}</td><td class="n">${pct(del.length ? 100 * A.length / del.length : 0)}</td><td class="n">${gbp(sum(A, (r) => r.net))}</td></tr>`; }).join('');
+
+    // funnel tiles
+    $('funnel').innerHTML = tile('Leads assigned', int(F.n)) + tile('Sent to lender', int(F.l)) + tile('Approved', int(F.a)) + tile('Delivered', int(F.d)) +
+      tile('Lead to delivered deal', pct(F.conv)) + tile('Lender approval rate', pct(F.appr));
+
+    // outcomes
+    const OG = [['Gone ghost', ['Gone ghost', 'No Contact', 'Invalid Phone Number', 'No point contacting'], '#b4443a'], ['Future possibility', ['Future possibility'], '#b7791f'],
+      ['Lost sale', ['Lost sale'], '#6b7078'], ['Delivered', DEL, '#2e7d5b'], ['Declined', ['Declined'], '#8c6d62'], ['Time wasters / bad credit', ['Time Wasters', 'Bad Credit', 'NE - Bad Credit'], '#a9a49a']];
+    const used = OG.flatMap((g) => g[1]);
+    const outs = OG.map(([o, st, c]) => ({ o, c, n: P.filter((x) => st.includes(x.st)).length })).concat([{ o: 'Still open', c: '#c9c3b6', n: P.filter((x) => !used.includes(x.st)).length }]);
+    $('outcomes').innerHTML = `<div class="stack">${outs.filter((x) => x.n).map((x) => { const s = 100 * x.n / P.length; return `<div style="width:${s}%;background:${x.c}">${s >= 9 ? Math.round(s) + '%' : ''}</div>`; }).join('')}</div>
+      <div class="legend">${outs.map((x) => `<span><i style="background:${x.c}"></i>${x.o} ${x.n} (${pct(100 * x.n / P.length)})</span>`).join('')}</div>`;
+
+    // sources
+    const by = {}; P.forEach((o) => (by[o.sg] = by[o.sg] || []).push(o));
+    $('sources').innerHTML = Object.entries(by).map(([s, A]) => ({ s, f: fun(A) })).sort((a, b) => b.f.n - a.f.n)
+      .map(({ s, f }) => `<tr><td>${esc(s)}</td><td class="n">${f.n}</td><td class="n">${f.l}</td><td class="n">${f.d}</td><td class="n">${pct(f.conv)}</td><td class="n">${pct(f.appr)}</td></tr>`).join('');
+
+    // lead months
+    const keys = [...new Set(P.map((o) => o.c.slice(0, 7)))].sort();
+    $('lmonths').innerHTML = keys.map((k) => { const f = fun(P.filter((o) => o.c.slice(0, 7) === k));
+      return `<tr><td>${MON[+k.slice(5) - 1]} ${k.slice(0, 4)}</td><td class="n">${f.n}</td><td class="n">${f.l}</td><td class="n">${pct(f.appr)}</td><td class="n">${pct(f.conv)}</td></tr>`; }).join('');
+
+    // follow up
+    const today = Date.now(), days = (d) => d ? Math.floor((today - Date.parse(d + 'T00:00:00Z')) / 864e5) : 9999;
+    const fut = L.filter((o) => o.st === 'Future possibility'), stale = fut.filter((o) => days(o.lm) > 30);
+    $('follow').innerHTML = tile('In Future possibility', int(fut.length)) +
+      `<div class="card"><div class="small mute">Not moved in 30+ days</div><span class="big">${int(stale.length)}</span><div class="small mute">${int(stale.filter((o) => o.cr === 'excellent' || o.cr === 'good').length)} with good or excellent credit</div></div>` +
+      tile('Gone ghost since April', int(P.filter((o) => o.st === 'Gone ghost').length)) + tile('Sat in Second Face', int(L.filter((o) => o.st === 'Second Face').length));
+    const chase = fut.filter((o) => o.n && (o.cr === 'excellent' || o.cr === 'good')).map((o) => ({ ...o, dd: days(o.lm) })).filter((o) => o.dd > 30 && o.dd <= 120).sort((a, b) => a.dd - b.dd).slice(0, 25);
+    $('chase').innerHTML = chase.length ? chase.map((o) => `<tr><td>${esc(o.n)}</td><td>${esc(o.cr)}</td><td>${esc(o.h) || '—'}</td><td>${esc(o.b) || '—'}</td><td>${esc(o.sg)}</td><td class="n">${o.dd}</td></tr>`).join('')
+      : '<tr><td colspan="6" class="mute">Nothing to chase right now.</td></tr>';
+  }
+}
+</script>
+</body>
+</html>
